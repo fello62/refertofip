@@ -1292,7 +1292,7 @@ function chiudifallilg(s){//linea greca del Q2 s = squadra 0..1
  sq='ab'.charAt(s);
  dis=$('#lg'+sq);
  h='1';//testo in dis
- frp=0;
+ frp=0;//falli riga precedente
  for (g=0;g<gara.numerimaglia[s].length;g++){
   riga=g+1;
   for (f=1;f<=6;f++){//cerca la prima vuota o con f

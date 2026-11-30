@@ -1,4 +1,4 @@
-const spessoremax=7,spessoremin=1,velmolti=.7;
+const spessoremax=5,spessoremin=1,spessored=spessoremax-spessoremin,spessoremed=(spessoremax+spessoremin)/2,velmolti=.7;
 var bordo,ctx,dis,dovesalvo,mouseX,mouseY,puntic,scrive,spessore,tempoi,toccoidx,velox;
 
 bordo=mouseX=mouseY=spessore=toccoidx=velox=0;
@@ -91,6 +91,7 @@ function orienta(){
 function toccostart(x,y){
  var p;
  velox=0;
+ veloxmax=1;
  x=~~(x-bordo.left);
  y=~~(y-bordo.top);
  mouseX=x;
@@ -136,7 +137,7 @@ function toccoend(x,y){
 }
 
 function dispunto(idx){
- spessore=(spessoremax+spessoremin)/2;
+ spessore=spessoremed;
  ctx.beginPath();
  ctx.arc(puntic[idx].x,puntic[idx].y,spessore/2,0,2*Math.PI,false);
  ctx.fillStyle='blue';
@@ -189,16 +190,14 @@ function discurva(idx){
  c123.x=p[2].x-(d13.x*r123);
  c123.y=p[2].y-(d13.y*r123);
  //velocità
- velox=l12/(p[2].t-p[1].t)*velmolti+velox*(1-velmolti);
- s=Math.max(spessoremax/(velox+1),spessoremin);
+ v=l12/(p[2].t-p[1].t);
+ if (velox==0) velox=v;
+ s=velox;
+ velox=v*velmolti+s*(1-velmolti);
+ s=Math.max(Math.min(spessoremax,spessoremax-velox*spessored),spessoremin);
  //trova la differenza tra nuovo e vecchio spessore
  v=s-spessore;
- if (Math.abs(v)<.5){
-  spessore=s;
- } else {
-  spessore=spessore+Math.sign(v)*.5;
-  velox=spessoremax/spessore-1;
- }
+ spessore=(Math.abs(v)<.5)?s:spessore+Math.sign(v)*.5;
  //disegna
  ctx.beginPath();
  ctx.moveTo(p[1].x,p[1].y);
