@@ -7,7 +7,7 @@ $(document).ready(function(){
   $('div.corporef').height($('table.squadre').height());
  }
  refiniz();
- if (sessionStorage.refertofip){//carica gara demo
+ if (sessionStorage.refertofip){//carica gara demo o comunque altra gara
   localStorage.refertofip=sessionStorage.refertofip;
   sessionStorage.removeItem('refertofip');
   localStorage.ricarica='1';
@@ -19,7 +19,9 @@ $(document).ready(function(){
   openMod('modPres');
   if (localStorage.refertofip){
    alert('Trovata gara iniziata, la ricarico');
+   localStorage.ricarica='1';
    refload();
+   localStorage.removeItem('ricarica');
   }
  }
 });
@@ -208,11 +210,19 @@ function modfalsave(){
  var cerchiato,disq,fallo,giocref,pedice,tipof,tiporis;
  tiporis=document.falform.tiporis.checked;
  tipof=document.falform.tipof.value;
- if ((tipof!='D')&&(tiporis)){
-  alert('(F) può essere aggiunto solo a (D)!');
-  tiporis=false;
- }
+ disq=document.falform.disq.checked;
  cerchiato=document.falform.cerchiato.checked;
+ giocref=document.falform.giocref.value;
+ pedice=document.falform.pedice.value;
+ if (tiporis){
+  if (tipof!='D'){
+   alert('(F) può essere aggiunto solo a (D)!');
+   tiporis=false;
+  } else if (disq){
+   alert('Un\'espulsione per rissa non è di squadra!');
+   disq=false;
+  }
+ }
  if (cerchiato){
   if (['P','DI','D','GD'].indexOf(tipof)>=0){
    alert('('+tipof+') non va cerchiato!');
@@ -224,9 +234,6 @@ function modfalsave(){
    cerchiato=true;
   }
  }
- disq=document.falform.disq.checked;
- giocref=document.falform.giocref.value;
- pedice=document.falform.pedice.value;
  if (disq){
   if (['C','B','BD','GD'].indexOf(tipof)>=0){
    alert('('+tipof+') non è di squadra!');
@@ -241,6 +248,12 @@ function modfalsave(){
  if ((tipof=='T')&&(['1','C'].indexOf(pedice)<0)){
   alert('(T) può avere 1 libero o essere compensato:\nmetto 1 libero!');
   pedice='1';
+  document.falform.pedice.value='1';
+  return false;
+ }
+ if ((tipof=='GD')&&(pedice!='')){
+  alert('(GD) non ha liberi!');
+  pedice='';
  }
  fallo=giocref+' F,'+tipof+','+pedice+',';
  fallo+=(tiporis?'F':'')+',';
@@ -1574,24 +1587,33 @@ function interprete(testo){
 
       case 3://f
        //cerco dove va il fallo
+       sq='AB'.charAt(selsq);
        s='#n'+('ab'.charAt(selsq)+((puntisi)?(giocsel+1):giocnum)).toLowerCase()+'f';
        m=1;//cerco anche l'ultimo fallo della riga
        v=0;
+       img=0;
        for (i=1;i<=6;i++){
         p=$(s+i);
         if (p.length>0){//esiste la cella del fallo
          m=i;
          if ((p.html().length==0)&&(v==0)) v=i;
+         else {
+          if ((puntisi)&&(h=p.find('img').attr('src'))&&(h.substring(0,7)=='cerchio')) img=1;//esiste un cerchio
+          if ((!puntisi)&&(h=p.text())&&(h.charAt(0)=='C')) img=1;//esiste una C
+         }
         } else break;
        }
+       if ((v==5)&&(!localStorage.ricarica)) alert('5 FALLI '+sq+giocnum+'!');
        cella=$(s+v);
        p=(trim(riga)).split(',');
        h=p[1];//tipo
+       if ((!puntisi)&&(!localStorage.ricarica)&&(((img==1)&&(h=='C'))||((v==3)&&(h!='GD')))) alert('Assegnare GD alla panchina!');
        h+=(p[2].length>0)?'<small>'+p[2]+'</small>':'';
        if(p[3]=='F'){
         if (v==m) h+=p[3];//espulsione + rissa in ultima colonna
        }
        if (p[4]=='C'){
+        if ((puntisi)&&(!localStorage.ricarica)&&(img==1)&&(!localStorage.ricarica)) alert('Secondo fallo cerchiato, assegnare GD!');
         img='cerchio'+gara.colore.charAt(0)+'.png';
         h+='<img src="'+img+'" style="position:absolute;';
         h+='top:'+cella.position().top+'px;';
@@ -1615,6 +1637,7 @@ function interprete(testo){
        if (p[5]=='SQ'){
         gara.fallisq[selsq]++;
         if (gara.fallisq[selsq]<=gara.bonus) chiudifallosq(selsq,(gara.tempo>4)?4:gara.tempo);
+        if ((gara.fallisq[selsq]==gara.bonus)&&(!localStorage.ricarica)) alert('BONUS '+sq+'!');
        }
        break;
 
@@ -1717,7 +1740,7 @@ function interprete(testo){
        } else {
         p[1]=parseInt(p[1],10)||0;
         sq=p[0].toLowerCase();
-        if (gara.tempo>7){
+        if ((gara.tempo>7)&&(!localStorage.ricarica)){
          alert('Dato accettato ma impossibile scriverlo per mancanza di spazio!\nAggiungere una nota.');
          break;
         }
