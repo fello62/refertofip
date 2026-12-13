@@ -1328,11 +1328,6 @@ function chiudifallilg(s){//linea greca del Q2 s = squadra 0..1
    h+='<img src="'+img+'" style="position:absolute;height:2px;';
    h+='top:'+cella.position().top+'px;left:'+(100*(16+((f>frp)?frp:f))/22)+'%;width:'+(100*Math.abs(f-frp)/22)+'%">';
   }
-  //lineao sotto per l'ultimo
-  if ((f>0)&&(g==gara.numerimaglia[s].length-1)){
-   h+='<img src="'+img+'" style="position:absolute;height:2px;';
-   h+='top:'+(cella.position().top+14.5)+'px;left:'+(100*16/22)+'%;width:'+(100*f/22)+'%">';
-  }
   frp=f;
  }
  //passiamo allo staff
@@ -1353,24 +1348,20 @@ function chiudifallilg(s){//linea greca del Q2 s = squadra 0..1
    n='#n'+riga.toLowerCase()+'f1';//prima cella della riga
   }
   cella=$(n);
-  //lineav
   if (riga.charAt(0)!='-'){
+   //lineav
    img='lineavb.png';
    h+='<img src="'+img+'" style="position:absolute;width:2px;height:14.5px;';
    h+='top:'+cella.position().top+'px;left:'+(100*(18+3*(g>1)+f)/22)+'%;">';
+   //lineao sopra
+   img='lineaob.png';
+   if (f!=frp){//la riga va fatta
+    h+='<img src="'+img+'" style="position:absolute;height:2px;';
+    h+='top:'+cella.position().top+'px;left:'+(100*(18+3*(g>1)+((f>frp)?frp:f))/22)+'%;width:'+(100*Math.abs(f-frp)/22)+'%">';
+   }
+   frp=f;
   }
-  //lineao sopra
-  img='lineaob.png';
-  if (f!=frp){//la riga va fatta
-   h+='<img src="'+img+'" style="position:absolute;height:2px;';
-   h+='top:'+cella.position().top+'px;left:'+(100*(18+3*(g>1)+((f>frp)?frp:f))/22)+'%;width:'+(100*Math.abs(f-frp)/22)+'%">';
-  }
-  //lineao sotto per l'ultimo
-  if ((f>0)&&(g==gara.staff[s].length-1)){
-   h+='<img src="'+img+'" style="position:absolute;height:2px;';
-   h+='top:'+(cella.position().top+14.5)+'px;left:'+(100*(18+3*(g>1))/22)+'%;width:'+(100*f/22)+'%">';
-  }
-  frp=f-3*(g==1);
+  frp=frp-3*(g==1);
  }
  dis.html(h);
 }
