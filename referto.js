@@ -150,7 +150,7 @@ function modfalopen(t){
  e=$('#x'+g+'num');
  giocref=g.toUpperCase();
  giocnum='';
- if ((e.length>0)&&(e.text()>0)){//il giocatore c'è
+ if ((e.length>0)&&(e.text().length>0)){//il giocatore c'è
   giocnum=(t.charAt(1)+e.text()).toUpperCase();
  } else {//cerca nello staff
   e=gara.staff[s].indexOf(giocref);
