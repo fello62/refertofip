@@ -1557,7 +1557,7 @@ function interprete(testo){
         }
         cella=$('#gp'+sq+p);
         cella.addClass(gara.colore);
-        h=giocnum;
+        h='';
         if (dato==2){//tiro da 3
          img='cerchio'+gara.colore.charAt(0)+'.png';
          h+='<img class="w23" src="'+img+'" style="position:absolute;';
@@ -1565,14 +1565,16 @@ function interprete(testo){
          h+=':0;top:'+cella.position().top+'px;';
          h+='height:18.2px;">';
         }
+        cella.html(h+giocnum);
+        cella=$('#p'+sq+p);
         if (dato==0) img='punto';
         else img='diago';
         img+=gara.colore.charAt(0)+'.png';
-        h+='<img class="w27" src="'+img+'" style="position:absolute;';
+        h='<img class="w27" src="'+img+'" style="position:absolute;';
         h+=['left','right'][selsq];
         h+=':23%;top:'+cella.position().top+'px;';
         h+='height:18.2px;">';
-        cella.html(h);
+        cella.prepend(h);
        }
        break
 
