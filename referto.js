@@ -97,7 +97,7 @@ function modentinizsave(){
   $('td.ent'+sq).empty();
   gara.entiniz[s]=ar;
   voceset('dentiniz',JSON.stringify(gara.entiniz));
-  refsaveall();
+  refsaveall(false);
   for (i=0;i<5;i++){
    e=gara.numerimaglia[s].indexOf(ar[i]);
    cella=$('#n'+sq+(e+1)+'ent');
@@ -278,7 +278,7 @@ $(document.fg).on('submit',function(){
  bottoneinvio();
  clsMod();
  voceset(dovesalvo.id,dovesalvo.value);
- refsaveall();
+ refsaveall(false);
  disegnoset($('#c'+dovesalvo.id));
  if (dovesalvo.value.length>0){
   if (dovesalvo.id.slice(0,4)=='fall'){
@@ -322,8 +322,7 @@ $('#fileInput').on('change',function(event){
 $(document.impform).on('submit',function(){
  clsMod();
  gara.ref=document.impform.imptxt.value;
- refsaveall();
- rileggi();
+ refsaveall(true);
  return false;
 });
 function modgaraloadopen(){
@@ -385,8 +384,7 @@ $('#modMenu p button').on('click',function(){
    ar.splice(d,1);
    ar=ar.join('\n');
    refsetrighe(ar);
-   refsaveall();
-   rileggi();
+   refsaveall(true);
    break;
   case 'menu10'://chiudi primo timeout q4
    interprete('TO Q4');
@@ -427,27 +425,27 @@ $('#modMenu p button').on('click',function(){
    modrigherefopen();
    break;
   case 'menu55':
-   sfondo('bianco');
+   sfondo('bianco',true);
    break;
   case 'menu60':
-   sfondo('verde');
+   sfondo('verde',true);
    break;
   case 'menu65':
-   sfondo('rosa');
+   sfondo('rosa',true);
    break;
   case 'menu70':
-   sfondo('giallo');
+   sfondo('giallo',true);
    break;
-  case 'menu80':
+  case 'menu75':
    if (confirm('Sei sicuro di voler creare una nuova gara?')){
     localStorage.refertofip='';
     rileggi();
    }
    break;
-  case 'menu90':
+  case 'menu80':
    modpdfopen();
    break;
-  case 'menu95':
+  case 'menu85':
    if (confirm('Sei sicuro di voler caricare la gara dimostrativa?')){
     location.href='demo.html';
    }
@@ -524,8 +522,7 @@ function modheader1save(){
   $('#'+s).text(v);
   voceset(s,v);
  }
- refsaveall();
- rileggi();
+ refsaveall(true);
  return false;
 }
 // fine eventi modHeader1
@@ -580,7 +577,7 @@ function modheader2save(){
   $('#paga_si').addClass('fondonero');
   voceset('dpaga',0);
  }
- refsaveall();
+ refsaveall(false);
  return false;
 }
 // fine eventi modHeader2
@@ -612,8 +609,7 @@ function modrigaref(t){
    p=p.replace(/\\n/g,'\n');
    ar[riga]=trim(p).toUpperCase();
    refsetrighe(ar.join('\n'));
-   refsaveall();
-   rileggi();
+   refsaveall(true);
   }
  }
 }
@@ -681,7 +677,7 @@ function modorariosave(){
  clsMod();
  r='\n'+refgetrighe();
  v=['FINE','INIZ'][inizio]+' '+tempo;
- refsaveall();
+ refsaveall(false);
  if (r.indexOf('\n'+v+'\n')<0) interprete(v);//azione da registrare se non c'era
  return false;
 }
@@ -861,8 +857,7 @@ function modpdfsave(){
   p=ar[i].indexOf('=');
   voceset(ar[i].substring(0,p),ar[i].substring(p+1));
  }
- refsaveall();
- rileggi();
+ refsaveall(true);
  return false;
 }
 // fine eventi modPDF
@@ -1102,8 +1097,7 @@ function modsqsave(){
   gara.staff[s].push((((r[0]+r[1]).length>0)?'':'-')+sqm+idold.substring(1).toUpperCase());
  }
  clsMod();
- refsaveall();
- rileggi();
+ refsaveall(true);
  return false;
 }
 // fine eventi modSq
@@ -1138,7 +1132,7 @@ function modtarbsave(){
   $('#'+s).text(v);
   voceset(s,v);
  }
- refsaveall();
+ refsaveall(false);
  return false;
 }
 // fine eventi modTessArb
@@ -1186,7 +1180,7 @@ function modudcsave(){
   $('#'+s).text(v);
   voceset(s,v);
  }
- refsaveall();
+ refsaveall(false);
  return false;
 }
 // fine eventi modUdC
@@ -2143,8 +2137,9 @@ function refload(){
  interprete(refprog);
 }
 
-function refsaveall(){
+function refsaveall(rilettura){
  localStorage.refertofip=gara.ref;
+ if (rilettura) rileggi();
 }
 
 function refsetrighe(v){
@@ -2159,16 +2154,18 @@ function rileggi(){
  location.reload();
 }
 
-function sfondo(n){
+function sfondo(colore,scritta){
  var c;
- document.body.className=n;
- c=[
-  '1)&nbsp;Copia&nbsp;per&nbsp;l\'Ente&nbsp;Organizzatore',
-  '2)&nbsp;Copia&nbsp;per&nbsp;il&nbsp;1&ordm;&nbsp;arbitro',
-  '3)&nbsp;Copia&nbsp;per&nbsp;la&nbsp;squadra&nbsp;vincente',
-  '4)&nbsp;Copia&nbsp;per&nbsp;la&nbsp;squadra&nbsp;perdente'
- ][['bianco','verde','rosa','giallo'].indexOf(n)];
- $('#copia').html(c);
+ document.body.className=colore;
+ if (scritta){
+  c=[
+   '1)&nbsp;Copia&nbsp;per&nbsp;l\'Ente&nbsp;Organizzatore',
+   '2)&nbsp;Copia&nbsp;per&nbsp;il&nbsp;1&ordm;&nbsp;arbitro',
+   '3)&nbsp;Copia&nbsp;per&nbsp;la&nbsp;squadra&nbsp;vincente',
+   '4)&nbsp;Copia&nbsp;per&nbsp;la&nbsp;squadra&nbsp;perdente'
+  ][['bianco','verde','rosa','giallo'].indexOf(colore)];
+  $('#copia').html(c);
+ }
 }
 
 function voceget(voce){
