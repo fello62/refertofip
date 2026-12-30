@@ -7,17 +7,17 @@ $(document).ready(function(){
   $('div.corporef').height($('table.squadre').height());
  }
  refiniz();
- if (sessionStorage.refertofip){//carica gara demo o comunque altra gara
+ if (!!sessionStorage.refertofip){//carica gara demo o comunque altra gara
   localStorage.refertofip=sessionStorage.refertofip;
   sessionStorage.removeItem('refertofip');
   localStorage.ricarica='1';
  }
- if (localStorage.ricarica){//sicuramente esiste anche localStorage.refertofip
-  refload();
+ if (!!localStorage.ricarica){
+  if (!!localStorage.refertofip) refload();
   localStorage.removeItem('ricarica');
  } else {
   openMod('modPres');
-  if (localStorage.refertofip){
+  if (!!localStorage.refertofip){
    alert('Trovata gara iniziata, la ricarico');
    localStorage.ricarica='1';
    refload();
